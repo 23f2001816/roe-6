@@ -1,0 +1,51 @@
+# .github/workflows/matrix-build.yml
+
+name: Multi-Platform Matrix Build (3a88615)
+
+# Triggers the workflow on push events (e.g., to main) 
+# and also allows manual runs from the Actions tab (workflow_dispatch)
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    # This job will run on each OS specified in the matrix
+    # The 'matrix.os' variable is used to set the runner
+    runs-on: ${{ matrix.os }}
+    
+    strategy:
+      # Fail-fast set to false ensures all matrix jobs complete
+      # even if one fails.
+      fail-fast: false
+      
+      # Define the matrix
+      # This creates 3 parallel jobs, one for each OS.
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        
+    steps:
+      # Step 1: Check out the repository code
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Step 2: The required step identifier
+      # This step also logs which matrix variant is running
+      - name: matrix-3a88615
+        run: echo "Starting build for OS: ${{ matrix.os }}"
+
+      # Step 3: Generate a unique, non-empty build artifact for this job
+      # 'echo' works cross-platform (Linux, macOS, and Windows PowerShell)
+      - name: Generate build artifact
+        run: echo "This is the unique build output for ${{ matrix.os }}" > build-output.txt
+
+      # Step 4: Upload the artifact using the specified action and naming convention
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          # Artifact name uses the required prefix and the matrix variant
+          name: build-3a88615-${{ matrix.os }}
+          # Path to the file generated in the previous step
+          path: build-output.txt
